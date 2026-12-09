@@ -1,7 +1,7 @@
 (defsystem "http2-spec"
   :version "0.1.0"
   :description "RFC 9113 HTTP/2 stream states + flow control as a defspec (CLOS protocol + Quint model), with an MBT driver for the http2 fork"
-  :author "egao1980"
+  :author "Nikolai Matiushev"
   :license "MIT"
   :depends-on ((:version "spec-protocol" "0.1.1"))
   ;; http2/core needs the OCI mgl-pax macros; scripts/ci/pre-install.lisp evicts the QL dummy.
@@ -16,7 +16,7 @@
 
 (defsystem "http2-spec/fork"
   :description "spec-protocol.mbt driver replaying http2-spec traces against http2/core (in-process client/server pair)"
-  :author "egao1980"
+  :author "Nikolai Matiushev"
   :license "MIT"
   :depends-on ("http2-spec" (:version "http2/core" "2.1.2"))
   :pathname "src"
