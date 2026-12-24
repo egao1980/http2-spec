@@ -24,7 +24,7 @@
 
 (defsystem "http2-spec/tests"
   :depends-on ("http2-spec" "http2-spec/fork" (:version "spec-backend-quint" "0.1.1")
-               "process-backend-uiop" "json-backend-jzon" "rove")
+               "process-backend-uiop" "json-backend-jzon" (:version "rove" "0.15.1") (:version "rove-fixtures" "0.1.2"))
   :pathname "tests"
   :serial t
   :components ((:file "package")
