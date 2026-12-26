@@ -1,5 +1,5 @@
 (defsystem "http2-spec"
-  :version "0.1.0"
+  :version "0.1.1"
   :description "RFC 9113 HTTP/2 stream states + flow control as a defspec (CLOS protocol + Quint model), with an MBT driver for the http2 fork"
   :author "Nikolai Matiushev"
   :license "MIT"
@@ -18,7 +18,7 @@
   :description "spec-protocol.mbt driver replaying http2-spec traces against http2/core (in-process client/server pair)"
   :author "Nikolai Matiushev"
   :license "MIT"
-  :depends-on ("http2-spec" (:version "http2/core" "2.1.2"))
+  :depends-on ("http2-spec" (:version "http2" "2.2.0"))
   :pathname "src"
   :components ((:file "fork-driver")))
 
