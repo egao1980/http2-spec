@@ -125,9 +125,8 @@ Returns the receiver's outcome."
 
 (defun header-block (d p)
   (let ((context (h2::get-compression-context (conn d p))))
-    (prog1 (coerce (h2::compile-headers (header-block-headers p) context)
-                   '(simple-array (unsigned-byte 8) (*)))
-      (setf (h2::get-updates-needed context) nil))))
+    (coerce (h2::compile-headers (header-block-headers p) context)
+            '(simple-array (unsigned-byte 8) (*)))))
 
 ;;; Observation
 
