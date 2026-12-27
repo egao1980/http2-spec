@@ -46,7 +46,7 @@
       (ok (eq :ok (result-status r)) "with compliant senders only, the receiver bug is unobservable"))))
 
 (deftest verify-bounded-with-apalache
-  (with-java
+  (with-apalache
     (let ((r (spec-protocol:verify 'http2-stream-state :invariants *invariants* :max-steps 2)))
       (ok (eq :ok (result-status r)) (result-stdout r))
       (ok (eq :apalache (result-tool r))))))
