@@ -6,7 +6,7 @@
                 #:divergence-variable #:divergence-action #:divergence-expected #:divergence-actual
                 #:result-status #:result-traces #:result-passed #:result-failed #:result-errors
                 #:result-tool #:result-stdout)
-  (:import-from #:spec-backend-quint #:quint-available-p #:java-available-p #:use-quint-backend))
+  (:import-from #:spec-backend-quint #:quint-available-p #:verify-available-p #:use-quint-backend))
 (in-package #:http2-spec/tests)
 
 (defun fixture (name)
@@ -31,10 +31,10 @@
        (progn ,@body)
        (skip "quint not installed")))
 
-(defmacro with-java (&body body)
-  `(if (and (quint-available-p) (java-available-p))
+(defmacro with-apalache (&body body)
+  `(if (verify-available-p)
        (progn ,@body)
-       (skip "JAVA_HOME (JDK >= 17) not set")))
+       (skip "quint cannot run Apalache here: no quint, no JAVA_HOME (JDK >= 17), or Windows")))
 
 (defun fresh (&optional (spec 'http2-stream-state))
   "An initialised HTTP2-STREAM-STATE with SPEC's instance constants."

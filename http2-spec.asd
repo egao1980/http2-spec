@@ -23,7 +23,7 @@
   :components ((:file "fork-driver")))
 
 (defsystem "http2-spec/tests"
-  :depends-on ("http2-spec" "http2-spec/fork" (:version "spec-backend-quint" "0.2.2")
+  :depends-on ("http2-spec" "http2-spec/fork" (:version "spec-backend-quint" "0.3.0")
                "process-backend-uiop" "json-backend-jzon" (:version "rove" "0.15.1") (:version "rove-fixtures" "0.1.2"))
   :pathname "tests"
   :serial t
