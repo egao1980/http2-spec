@@ -77,8 +77,8 @@ module Http2 {
     | _ => false
   })
   /// P's view of ID becomes S and the peer's view its mirror.
-  pure def setView(m: (str -> (int -> StreamState)), p: str, id: int, s: StreamState): (str -> (int -> StreamState)) = m.set(p, m.get(p).set(id, s)).set(peer(p), m.get(peer(p)).set(id, mirror(s)))
-  pure def setWindow(w: (str -> (int -> int)), p: str, id: int, v: int): (str -> (int -> int)) = w.set(p, w.get(p).set(id, v))
+  pure def setView(m: (str -> (int -> StreamState)), p: str, id: int, s: StreamState): (str -> (int -> StreamState)) = m.put(p, m.get(p).put(id, s)).put(peer(p), m.get(peer(p)).put(id, mirror(s)))
+  pure def setWindow(w: (str -> (int -> int)), p: str, id: int, v: int): (str -> (int -> int)) = w.put(p, w.get(p).put(id, v))
   val live = match outcome {
     | ConnectionError(c) => false
     | _ => true
@@ -90,7 +90,7 @@ module Http2 {
   def closeIdleBelow(m: (str -> (int -> StreamState)), opener: str, id: int): (str -> (int -> StreamState)) = peers.mapBy((q => streamIds.mapBy((j => (if (((initiator(j) == opener) and (j < id) and (m.get(q).get(j) == Idle))) Closed else m.get(q).get(j))))))
   /// §6.5.2 / §6.9.2: the new initial window, or a window it adjusts, exceeds 2^31-1.
   def settingsOverflow(p: str, iws: int): bool = ((iws > maxWindow) or streamIds.exists((j => (hasSendWindow(streams.get(peer(p)).get(j)) and ((window.get(peer(p)).get(j) + (iws - initialWindowSize.get(p))) > maxWindow)))))
-  def adjustedWindows(p: str, delta: int): (str -> (int -> int)) = window.set(peer(p), streamIds.mapBy((j => (if (hasSendWindow(streams.get(peer(p)).get(j))) (window.get(peer(p)).get(j) + delta) else window.get(peer(p)).get(j)))))
+  def adjustedWindows(p: str, delta: int): (str -> (int -> int)) = window.put(peer(p), streamIds.mapBy((j => (if (hasSendWindow(streams.get(peer(p)).get(j))) (window.get(peer(p)).get(j) + delta) else window.get(peer(p)).get(j)))))
   def headersAllowed(p: str, id: int): bool = (if ((view(p, id) == Idle)) ((p == "client") and (initiator(id) == "client") and (id >= nextStreamId.get("client")) and not(goawaySent.get("server"))) else true)
   /// §6.9.1: a sender never exceeds either window; an empty END_STREAM frame is always allowed.
   def dataAllowed(p: str, id: int, n: int, es: bool): bool = (((n == 0) and es) or ((n <= window.get(p).get(id)) and (n <= connWindow.get(p))))
@@ -133,7 +133,7 @@ module Http2 {
           streams' = setView(closeIdleBelow(streams, p, id), p, id, Closed),
           outcome' = StreamError(refusedStream),
         },
-        if ((s == Idle)) nextStreamId' = nextStreamId.set(p, (id + 2)) else all {
+        if ((s == Idle)) nextStreamId' = nextStreamId.put(p, (id + 2)) else all {
           nextStreamId' = nextStreamId,
         },
         window' = window,
@@ -143,7 +143,7 @@ module Http2 {
           outcome' = NoError,
         },
         if ((s == Idle)) all {
-          nextStreamId' = nextStreamId.set(p, (id + 2)),
+          nextStreamId' = nextStreamId.put(p, (id + 2)),
           window' = setWindow(setWindow(window, p, id, initialWindowSize.get(q)), q, id, initialWindowSize.get(p)),
         } else all {
           window' = window,
@@ -189,12 +189,12 @@ module Http2 {
         | NoError => all {
           streams' = setView(streams, p, id, afterData(view(p, id), es)),
           window' = setWindow(window, p, id, (window.get(p).get(id) - n)),
-          connWindow' = connWindow.set(p, (connWindow.get(p) - n)),
+          connWindow' = connWindow.put(p, (connWindow.get(p) - n)),
           outcome' = NoError,
         }
         | StreamError(c) => all {
           streams' = setView(streams, p, id, Closed),
-          connWindow' = connWindow.set(p, (connWindow.get(p) - n)),
+          connWindow' = connWindow.put(p, (connWindow.get(p) - n)),
           outcome' = r,
           window' = window,
         }
@@ -225,7 +225,7 @@ module Http2 {
           outcome' = ConnectionError(flowControlError),
           connWindow' = connWindow,
         } else all {
-          connWindow' = connWindow.set(q, (connWindow.get(q) + n)),
+          connWindow' = connWindow.put(q, (connWindow.get(q) + n)),
           outcome' = NoError,
         },
         streams' = streams,
@@ -288,7 +288,7 @@ module Http2 {
       streams' = streams,
     } else all {
       streams' = setView(closeIdleBelow(streams, p, promised), p, promised, ReservedLocal),
-      nextStreamId' = nextStreamId.set(p, (promised + 2)),
+      nextStreamId' = nextStreamId.put(p, (promised + 2)),
       window' = setWindow(window, p, promised, initialWindowSize.get(peer(p))),
       outcome' = NoError,
     },
@@ -302,7 +302,7 @@ module Http2 {
     not(goawaySent.get(p)),
     prevStreams' = streams,
     lastFrame' = { kind: "GOAWAY", sender: p, id: 0 },
-    goawaySent' = goawaySent.set(p, true),
+    goawaySent' = goawaySent.put(p, true),
     outcome' = NoError,
     streams' = streams,
     window' = window,
@@ -324,8 +324,8 @@ module Http2 {
       window' = window,
     } else all {
       window' = adjustedWindows(p, (iws - initialWindowSize.get(p))),
-      initialWindowSize' = initialWindowSize.set(p, iws),
-      maxConcurrentStreams' = maxConcurrentStreams.set(p, mcs),
+      initialWindowSize' = initialWindowSize.put(p, iws),
+      maxConcurrentStreams' = maxConcurrentStreams.put(p, mcs),
       outcome' = NoError,
     },
     streams' = streams,
